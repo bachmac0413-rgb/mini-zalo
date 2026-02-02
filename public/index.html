@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Discord</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family: sans-serif;
+    background:#36393f;
+}
+
+/* layout */
+.container{
+    display:flex;
+    height:100vh;
+}
+
+/* sidebar */
+.sidebar{
+    width:220px;
+    background:#2f3136;
+    color:white;
+    padding:15px;
+}
+
+.user{
+    padding:8px;
+    background:#40444b;
+    margin-top:5px;
+    border-radius:6px;
+}
+
+/* chat */
+.chat{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+
+.messages{
+    flex:1;
+    padding:20px;
+    overflow-y:auto;
+}
+
+/* bubble */
+.msg{
+    margin-bottom:10px;
+}
+
+.name{
+    color:#7289da;
+    font-weight:bold;
+}
+
+.text{
+    color:white;
+}
+
+/* input */
+.inputBox{
+    display:flex;
+    padding:15px;
+    background:#40444b;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:6px;
+    outline:none;
+}
+
+button{
+    margin-left:10px;
+    padding:10px 20px;
+    border:none;
+    background:#5865f2;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#4752c4;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="sidebar">
+        <h3>Online</h3>
+        <div id="users"></div>
+    </div>
+
+    <div class="chat">
+        <div class="messages" id="messages"></div>
+
+        <div class="inputBox">
+            <input id="msg" placeholder="Nhắn gì đó đi..." 
+            onkeypress="if(event.key==='Enter')send()">
+            <button onclick="send()">Gửi</button>
+        </div>
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+
+const socket = io();
+
+let name = prompt("Tên của bạn:");
+socket.emit("join", name);
+
+function send(){
+    let input = document.getElementById("msg");
+
+    if(input.value.trim() === "") return;
+
+    socket.emit("chat", input.value);
+    input.value="";
+}
+
+socket.on("chat", data=>{
+    let div = document.createElement("div");
+    div.className="msg";
+
+    div.innerHTML = `
+        <div class="name">${data.name}</div>
+        <div class="text">${data.msg}</div>
+    `;
+
+    document.getElementById("messages").appendChild(div);
+
+    // auto scroll
+    document.getElementById("messages")
+        .scrollTop = 999999;
+});
+
+socket.on("users", list=>{
+    let box = document.getElementById("users");
+    box.innerHTML="";
+
+    list.forEach(u=>{
+        box.innerHTML += `<div class="user">${u}</div>`;
+    });
+});
+
+</script>
+
+</body>
+</html>
